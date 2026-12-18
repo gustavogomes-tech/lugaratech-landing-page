@@ -7,7 +7,7 @@
 .hero { position: relative; isolation: isolate; }
 .hero-particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
 .hero-copy { position: relative; }
-.hero-copy::before { content: ''; position: absolute; inset: -35px -25px; background: radial-gradient(ellipse, #09090bc9 30%, transparent 72%); z-index: -1; pointer-events: none; }
+.hero-copy::before { content: ''; position: absolute; inset: -35px -25px; background: radial-gradient(ellipse, #09090b66 15%, transparent 65%); z-index: -1; pointer-events: none; }
 .motion-toggle { position: absolute; right: max(40px, calc((100% - 1200px) / 2 + 50px)); bottom: 32px; z-index: 3; display: flex; align-items: center; gap: 7px; padding: 7px 9px; border: 1px solid #ffffff24; border-radius: 6px; background: #101012db; color: #bdbdc5; font-size: 9px; cursor: pointer; }
 .motion-toggle:hover { color: white; border-color: #ff746866; }
 .hero-art { background-image: none; }

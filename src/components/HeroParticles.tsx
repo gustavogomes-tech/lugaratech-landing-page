@@ -54,7 +54,7 @@ export default function HeroParticles() {
       const previousHeight = height;
       width = bounds.width;
       height = bounds.height;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -64,7 +64,7 @@ export default function HeroParticles() {
         y: logo.top - bounds.top + logo.height / 2,
         radius: Math.max(logo.width, logo.height) / 2 + 25,
       } : { x: width * .75, y: height / 2, radius: 100 };
-      const count = width < 650 ? 38 : Math.min(105, Math.max(45, Math.round(width * height / 10500)));
+      const count = width < 650 ? 48 : Math.min(140, Math.max(60, Math.round(width * height / 8500)));
       particles = Array.from({ length: count }, (_, i) => {
         const existing = particles[i];
         if (existing && previousWidth && previousHeight) {
@@ -77,7 +77,7 @@ export default function HeroParticles() {
           x: orbit ? core.x + Math.cos(angle) * core.radius * radius : random(0, width),
           y: orbit ? core.y + Math.sin(angle) * core.radius * radius : random(0, height),
           vx: random(-.18, .18), vy: random(-.18, .18),
-          depth: random(.35, 1), red: i % 6 === 0, orbit, angle, radius,
+          depth: random(.5, 1), red: i % 6 === 0, orbit, angle, radius,
         };
       });
       ripples = [];
@@ -86,7 +86,7 @@ export default function HeroParticles() {
 
     function draw() {
       ctx.clearRect(0, 0, width, height);
-      const distance = width < 650 ? 100 : 140;
+      const distance = width < 650 ? 110 : 150;
       if (pointer.active && !still) {
         const glow = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 180);
         glow.addColorStop(0, 'rgba(229,15,0,.10)');
@@ -101,28 +101,40 @@ export default function HeroParticles() {
           if (separation >= distance) continue;
           const hot = (pointer.active && Math.hypot(a.x - pointer.x, a.y - pointer.y) < 170)
             || Math.hypot(a.x - core.x, a.y - core.y) < core.radius * 1.8;
-          const alpha = (1 - separation / distance) * Math.min(a.depth, b.depth) * (hot ? .45 : .19);
+          const alpha = (1 - separation / distance) * Math.min(a.depth, b.depth) * (hot ? .9 : .3);
           ctx.strokeStyle = `rgba(${hot ? '229,15,0' : '255,255,255'},${alpha})`;
-          ctx.lineWidth = .8;
+          ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
           ctx.stroke();
         }
-        const radius = .7 + a.depth * 1.3;
-        ctx.fillStyle = a.red ? 'rgba(229,15,0,.8)' : `rgba(255,255,255,${.18 + a.depth * .35})`;
+        // Restore the visible links to the cursor and the logo nucleus.
+        const anchors = [{ x: core.x, y: core.y, reach: core.radius * 2, strength: .42 }];
+        if (pointer.active && !still) anchors.push({ ...pointer, reach: 190, strength: .85 });
+        for (const anchor of anchors) {
+          const separation = Math.hypot(a.x - anchor.x, a.y - anchor.y);
+          if (separation >= anchor.reach) continue;
+          ctx.strokeStyle = `rgba(229,15,0,${(1 - separation / anchor.reach) * anchor.strength * a.depth})`;
+          ctx.beginPath();
+          ctx.moveTo(anchor.x, anchor.y);
+          ctx.lineTo(a.x, a.y);
+          ctx.stroke();
+        }
+        const radius = .6 + a.depth * 1.5;
+        ctx.fillStyle = a.red ? 'rgba(229,15,0,.95)' : `rgba(255,255,255,${.3 + a.depth * .54})`;
         ctx.beginPath();
         ctx.arc(a.x, a.y, radius, 0, Math.PI * 2);
         ctx.fill();
         if (a.red) {
-          ctx.strokeStyle = 'rgba(229,15,0,.22)';
+          ctx.strokeStyle = 'rgba(229,15,0,.4)';
           ctx.beginPath();
           ctx.arc(a.x, a.y, radius * 3.5, 0, Math.PI * 2);
           ctx.stroke();
         }
       });
       for (const ripple of ripples) {
-        ctx.strokeStyle = `rgba(229,15,0,${(1 - ripple.radius / 220) * .3})`;
+        ctx.strokeStyle = `rgba(229,15,0,${(1 - ripple.radius / 220) * .55})`;
         ctx.beginPath();
         ctx.arc(ripple.x, ripple.y, ripple.radius, 0, Math.PI * 2);
         ctx.stroke();
@@ -132,8 +144,8 @@ export default function HeroParticles() {
     function frame(now: number) {
       frameId = 0;
       if (disposed || !visible || document.hidden || still) return;
-      // Limit drawing to roughly 30 fps, including on high refresh rate displays.
-      if (previousTime && now - previousTime < 32) {
+      // Smooth desktop motion; conserve work on compact screens.
+      if (previousTime && now - previousTime < (width < 650 ? 32 : 15)) {
         frameId = requestAnimationFrame(frame);
         return;
       }
@@ -157,6 +169,17 @@ export default function HeroParticles() {
             const force = (1 - length / 125) ** 2 * dt;
             particle.x += dx / length * force * 2;
             particle.y += dy / length * force * 2;
+          }
+        }
+        for (const ripple of ripples) {
+          const dx = particle.x - ripple.x;
+          const dy = particle.y - ripple.y;
+          const distance = Math.hypot(dx, dy);
+          const force = Math.max(0, 1 - Math.abs(distance - ripple.radius) / 36)
+            * (1 - ripple.radius / 220) * dt;
+          if (distance > 0) {
+            particle.x += dx / distance * force * 1.5;
+            particle.y += dy / distance * force * 1.5;
           }
         }
         if (particle.x < -30) particle.x = width + 30;
