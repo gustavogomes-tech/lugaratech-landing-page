@@ -26,6 +26,11 @@ O build gera `out/`. A produção não precisa de Node, banco de dados ou WordPr
 - `src/app/page.tsx`: seções, serviços, demonstração ilustrativa do Agenda e FAQ.
 - `src/app/globals.css`: paleta, layout responsivo e movimento reduzido.
 - `src/components/Header.tsx`: navegação e menu móvel.
+- `src/components/HeroParticles.tsx`: partículas do banner com interação pelo mouse,
+  órbitas em torno da logo e ondas ao tocar/clicar. O efeito limita o desenho a
+  aproximadamente 30 fps, reduz a quantidade de partículas no celular e pausa
+  quando o banner sai da tela ou a aba fica oculta. Respeita movimento reduzido
+  e oferece um botão para pausar as animações contínuas do banner.
 - `src/lib/site.ts`: domínio, e-mail e destino do Lugara Agenda.
 - `public/`: logotipo e símbolo oficiais copiados do site atual.
 

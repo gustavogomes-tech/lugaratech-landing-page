@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Blocks, CalendarDays, Check, Code2, GitBranch, Layers3, Mail, Monitor, Plug, ShieldCheck, ShoppingBag, Sparkles, Terminal, Workflow } from 'lucide-react';
 import Header from '@/components/Header';
+import HeroParticles from '@/components/HeroParticles';
 import { site } from '@/lib/site';
 const services = [
   {icon:Code2, title:'Sistemas que trabalham por você.', label:'DESENVOLVIMENTO', text:'Aplicações web, plataformas e painéis feitos para as regras do seu negócio. Da ideia ao produto em operação.', tags:['Sistemas web', 'Plataformas', 'MVPs']},
@@ -22,7 +23,7 @@ const faq = [
 export default function Home() { return <>
   <a className="skip-link" href="#conteudo">Pular para o conteúdo</a><Header />
   <main id="conteudo">
-    <section className="hero" id="inicio"><div className="container hero-grid">
+    <section className="hero" id="inicio"><HeroParticles /><div className="container hero-grid">
       <div className="hero-copy"><div className="eyebrow"><span className="status-dot" /> SEU PRÓXIMO PASSO COMEÇA AQUI</div>
         <h1>Tecnologia que<br />move o seu<br /><span>negócio.</span></h1>
         <p>Transformamos desafios em sistemas, conexões e produtos digitais. Da primeira ideia à próxima fase do seu negócio.</p>
